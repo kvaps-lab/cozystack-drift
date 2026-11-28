@@ -273,3 +273,21 @@ func TestStreamOpenedDuringShutdownIsRefused(t *testing.T) {
 		t.Error("a stream opened after Shutdown was registered")
 	}
 }
+
+// IndexPath follows its documented contract: "" disables the index page
+// rather than silently serving one at /, and a set path serves it.
+func TestIndexPageFollowsIndexPathOption(t *testing.T) {
+	disabled := New(Options{Logger: log.New(io.Discard, "", 0)})
+	rec := httptest.NewRecorder()
+	disabled.mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("with IndexPath unset, GET / = %d, want %d", rec.Code, http.StatusNotFound)
+	}
+
+	enabled := New(Options{IndexPath: "/", Logger: log.New(io.Discard, "", 0)})
+	rec = httptest.NewRecorder()
+	enabled.mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("with IndexPath /, GET / = %d, want %d", rec.Code, http.StatusOK)
+	}
+}

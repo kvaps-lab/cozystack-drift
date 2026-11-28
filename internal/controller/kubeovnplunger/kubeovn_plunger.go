@@ -143,7 +143,9 @@ func (r *KubeOVNPlunger) SetupWithManager(mgr ctrl.Manager, kubeOVNNamespace, ap
 	}
 	mapper := handler.EnqueueRequestsFromMapFunc(mapFunc)
 	srv = sse.New(sse.Options{
-		Addr:      ":18080",
+		Addr: ":18080",
+		// An empty IndexPath disables the page, so ask for it explicitly.
+		IndexPath: "/",
 		AllowCORS: true,
 	})
 	r.initMetrics()

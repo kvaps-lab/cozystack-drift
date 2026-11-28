@@ -84,9 +84,6 @@ func New(opts Options) *Server {
 	if opts.StreamPath == "" {
 		opts.StreamPath = "/stream"
 	}
-	if opts.IndexPath == "" {
-		opts.IndexPath = "/"
-	}
 	s := &Server{
 		opts:    opts,
 		mux:     http.NewServeMux(),
