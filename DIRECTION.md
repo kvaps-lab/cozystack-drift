@@ -14,9 +14,9 @@ Next: build the `packages/system/plunger` chart (deployment, RBAC union, service
 
 Close the gaps between what a doc comment promises and what the code does. A mature, well-tested tree hides small honest bugs exactly there.
 
-Done: `internal/sse` honored `IndexPath: ""` as "disable the index page" after the coercion that made it impossible was removed; regression test locks the contract.
+Done: `internal/sse` honored `IndexPath: ""` as "disable the index page" after the coercion that made it impossible was removed; the dead duplicate `es.onmessage` handler and its unread `_acc` accumulator are gone from the index page JS, with a regression test counting registered handlers.
 
-Next: keep sweeping for documented-but-unimplemented options and dead scaffolding (the kubeovn main's unused webhook server was one; the duplicate `es.onmessage` handler in the sse index JS is another).
+Next: keep sweeping for documented-but-unimplemented options and dead scaffolding (the kubeovn main's unused webhook server was one).
 
 ## 3. A composition template for small controllers
 

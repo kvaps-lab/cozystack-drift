@@ -31,3 +31,11 @@ This cycle's work was recovery. The push guard refused cycle 2's commits (the un
 Noticed: the guard scans the pushed diff, so anything that merely *looks* like a token kills the whole cycle — no advisory URLs, no CVE-id slugs, no pasted upstream hashes in comments, even in prose. The rule for this tree: explain the vulnerability in words, never link the identifier. Also: the reflog is the safety net when a cycle is refused; recovery beats redoing.
 
 Next: cycle 2's planned chart cutover — build `packages/system/plunger` (deployment, RBAC union, service account, scrape, alerts), flip the platform bundles, delete the two old charts/binaries/images. Contract-drift sweep (duplicate `es.onmessage` in the sse index JS) stays the fallback when a cycle is too short for the chart work.
+
+## 2026-11-30 — Cycle 4
+
+Small cycle, so I took the documented fallback from cycle 3: the contract-drift sweep of the sse index page JS. The page registered `es.onmessage` twice — the second assignment overwrote the first, so the first handler (with its `_acc` accumulation plan) was dead code that only looked wired up, and the `out._acc = ""` resets in the open/error listeners wrote a property nothing ever read. Removed the dead first handler and the `_acc` scaffolding; the surviving handler is correct as-is because the server frames a whole payload as one event (each line its own `data:` field, which the browser joins back with `\n` — locked already by `TestStreamFramesMultilinePayload`), so overwriting per message is the right behavior. Added `TestIndexPageHasSingleMessageHandler`, which renders the index page and counts `es.onmessage` registrations, so a future duplicate dies in CI instead of shipping. `go vet` and `go test` green on `internal/sse`; `go build` green on it and on `internal/controller/kubeovnplunger`, the only production consumer.
+
+Noticed: the dead-code shape here is assignment-shadowing, which greps fine — both handlers present, one unreachable — so a handler-count assertion is the cheap lock. Same trick applies anywhere a callback is registered by assignment (addEventListener stacks, `onmessage` replaces).
+
+Next: back to the chart cutover — `packages/system/plunger` (deployment, RBAC union, service account, scrape, alerts), platform bundles, then delete the two old charts/binaries/images.

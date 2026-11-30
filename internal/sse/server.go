@@ -298,20 +298,14 @@ func indexTemplate(title, streamPath string) string {
   const statusEl = document.querySelector('.status');
   const out = document.getElementById('out');
   const es = new EventSource('{{.Stream}}');
-  es.onmessage = (e) => {
-    // Replace content with the latest full snapshot
-    if (e.data === "") return;
-    // We accumulate until a blank 'data:' terminator; simpler approach: reset on first line.
-    // For this demo, server always sends full content in one event, so just overwrite.
-    out.textContent = (out._acc ?? "") + e.data + "\n";
-  };
-  es.addEventListener('open', () => { statusEl.textContent = "Connected"; out._acc = ""; });
-  es.addEventListener('error', () => { statusEl.textContent = "Disconnected (browser will retry)…"; out._acc = ""; });
-  // Optional: keep the latest only per message
+  // The server frames a whole payload as one event (each line its own data
+  // field, which the browser joins back with \n), so overwrite per message.
   es.onmessage = (e) => {
     out.textContent = e.data + "\n";
     statusEl.textContent = "Connected";
   };
+  es.addEventListener('open', () => { statusEl.textContent = "Connected"; });
+  es.addEventListener('error', () => { statusEl.textContent = "Disconnected (browser will retry)…"; });
 </script>
 </body>
 </html>`

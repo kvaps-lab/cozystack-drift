@@ -291,3 +291,18 @@ func TestIndexPageFollowsIndexPathOption(t *testing.T) {
 		t.Fatalf("with IndexPath /, GET / = %d, want %d", rec.Code, http.StatusOK)
 	}
 }
+
+// The index page registers exactly one message handler: a second
+// es.onmessage assignment would silently overwrite the first, leaving dead
+// code that only looks wired up.
+func TestIndexPageHasSingleMessageHandler(t *testing.T) {
+	s := New(Options{IndexPath: "/", Logger: log.New(io.Discard, "", 0)})
+	rec := httptest.NewRecorder()
+	s.mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET / = %d, want %d", rec.Code, http.StatusOK)
+	}
+	if n := strings.Count(rec.Body.String(), "es.onmessage = "); n != 1 {
+		t.Errorf("index page registers %d message handlers, want 1", n)
+	}
+}
