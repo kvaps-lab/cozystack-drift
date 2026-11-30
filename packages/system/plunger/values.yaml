@@ -1,0 +1,33 @@
+# The digest is stamped by the package's `make image` target on the first build;
+# until then the tag alone pins what runs.
+image: "ghcr.io/cozystack/cozystack/plunger:latest"
+
+# How long plunger is given to stop, between 40 and 140. On SIGTERM it stops its
+# manager (up to 10 seconds), then gives up the uninstall fences the flux
+# reconciler holds, waiting for helm-controller to uninstall a release being
+# deleted, under a deadline 25 seconds shorter than this. Its leader Lease
+# outlasts both, so the next plunger waits a little under two minutes at the
+# default before it acts. The pre-delete hook waits for the pod a little longer
+# than this before it releases what is left.
+shutdownGracePeriodSeconds: 90
+
+# Namespace where Kube-OVN is deployed. The kubeovn reconciler watches the
+# ovn-central Deployment and execs into its pods there; it does not run at all
+# on clusters where Kube-OVN's API is not served.
+kubeOVNNamespace: cozy-kubeovn
+
+# Name of the ovn-central Deployment the kubeovn reconciler watches.
+ovnCentralName: ovn-central
+
+# Image for the pre-delete uninstall-fence cleanup hook Job (see
+# templates/uninstall-fence-cleanup.yaml). Only needs a kubectl binary. The tag
+# is digest-pinned so an upstream retag does not change what runs across the
+# fleet; refresh by resolving the current manifest-list digest
+# (`docker manifest inspect docker.io/clastix/kubectl:v1.32`) and updating
+# `digest` below. Same image the etcd-operator and postgres-operator hooks pin.
+# renovate: datasource=docker depName=docker.io/clastix/kubectl
+kubectlImage:
+  repository: docker.io/clastix/kubectl
+  tag: v1.32
+  digest: sha256:b9ef7d8dbe65bcc81a46c09b8dc7543103055021c4f43287bf59e92a8f4fe05c
+  pullPolicy: IfNotPresent

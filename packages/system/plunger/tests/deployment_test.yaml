@@ -1,0 +1,86 @@
+suite: plunger Deployment
+# On SIGTERM plunger stops its manager (up to 10s) and then gives up the
+# uninstall fences the flux reconciler holds (DrainFences). The kubelet kills it
+# once terminationGracePeriodSeconds is spent, so stop and drain together have
+# to end inside that grace period. The next plunger starts while this one is
+# still terminating, so it is leader election that keeps a single writer
+# meanwhile.
+release:
+  name: plunger
+  namespace: cozy-plunger
+templates:
+  - templates/deployment.yaml
+tests:
+  - it: gives the shutdown drain a deadline inside the termination grace period
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 90
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --shutdown-drain-timeout=65s
+
+  - it: derives both from one value
+    set:
+      shutdownGracePeriodSeconds: 120
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 120
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --shutdown-drain-timeout=95s
+
+  - it: runs under leader election, the one thing that keeps the next pod from writing during the drain
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --leader-elect
+
+  - it: leaves --controllers on its auto default so the manager runs what the cluster serves
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --zap-log-level=info
+            - --metrics-bind-address=:8080
+            - --metrics-secure=false
+            - --leader-elect
+            - --shutdown-drain-timeout=65s
+            - --kube-ovn-namespace=cozy-kubeovn
+            - --ovn-central-name=ovn-central
+
+  - it: points the kubeovn reconciler at the configured kube-ovn installation
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --kube-ovn-namespace=cozy-kubeovn
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --ovn-central-name=ovn-central
+
+  - it: follows the values for the kube-ovn installation
+    set:
+      kubeOVNNamespace: other-ns
+      ovnCentralName: other-ovn
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --kube-ovn-namespace=other-ns
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --ovn-central-name=other-ovn
+
+  - it: refuses a grace period that leaves the drain no time
+    set:
+      shutdownGracePeriodSeconds: 39
+    asserts:
+      - failedTemplate:
+          errorPattern: shutdownGracePeriodSeconds must be between 40 and 140
+
+  - it: refuses a grace period that is not a whole number of seconds
+    set:
+      shutdownGracePeriodSeconds: 90.7
+    asserts:
+      - failedTemplate:
+          errorPattern: must be a whole number of seconds

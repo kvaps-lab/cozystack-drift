@@ -1,0 +1,60 @@
+suite: plunger RBAC
+release:
+  name: plunger
+  namespace: cozy-plunger
+templates:
+  - templates/rbac.yaml
+tests:
+  - it: may hold the leader Lease the Deployment's leader election uses, in its own namespace only
+    documentSelector:
+      path: kind
+      value: Role
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: cozy-plunger
+      - equal:
+          path: rules
+          value:
+            - apiGroups: ["coordination.k8s.io"]
+              resources: ["leases"]
+              verbs: ["get", "list", "watch", "create", "update", "patch"]
+
+  - it: grants the union of what the flux and kubeovn reconcilers need, cluster-wide
+    documentSelector:
+      path: kind
+      value: ClusterRole
+    asserts:
+      - equal:
+          path: rules
+          value:
+            - apiGroups: ["helm.toolkit.fluxcd.io"]
+              resources: ["helmreleases"]
+              verbs: ["get", "list", "watch", "update", "patch"]
+            - apiGroups: [""]
+              resources: ["secrets"]
+              verbs: ["get", "list", "delete"]
+            - apiGroups: [""]
+              resources: ["events"]
+              verbs: ["create", "patch"]
+            - apiGroups: [""]
+              resources: ["pods"]
+              verbs: ["get", "list", "watch"]
+            - apiGroups: [""]
+              resources: ["pods/exec"]
+              verbs: ["get", "list", "watch", "create"]
+            - apiGroups: ["apps"]
+              resources: ["deployments"]
+              verbs: ["get", "list", "watch"]
+
+  - it: binds the ClusterRole to its own ServiceAccount only
+    documentSelector:
+      path: kind
+      value: ClusterRoleBinding
+    asserts:
+      - equal:
+          path: subjects
+          value:
+            - kind: ServiceAccount
+              name: plunger
+              namespace: cozy-plunger

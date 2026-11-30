@@ -1,0 +1,28 @@
+suite: plunger metrics scrape
+release:
+  name: plunger
+  namespace: cozy-plunger
+templates:
+  - templates/podscrape.yaml
+tests:
+  - it: scrapes the pod when the VictoriaMetrics operator is served
+    capabilities:
+      apiVersions:
+        - operator.victoriametrics.com/v1beta1
+    asserts:
+      - equal:
+          path: kind
+          value: VMPodScrape
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: plunger
+            app.kubernetes.io/instance: plunger
+      - equal:
+          path: spec.podMetricsEndpoints[0].port
+          value: metrics
+
+  - it: renders nothing where the VictoriaMetrics operator is not served
+    asserts:
+      - hasDocuments:
+          count: 0

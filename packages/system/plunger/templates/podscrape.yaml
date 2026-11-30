@@ -1,0 +1,19 @@
+{{- /*
+  Scraped only where the VictoriaMetrics operator is served: a cluster running
+  this chart without it must still render. The kubeovn reconciler serves the
+  metrics; on a flux-only cluster the endpoint simply answers with the manager
+  and flux reconciler metrics instead.
+*/ -}}
+{{- if .Capabilities.APIVersions.Has "operator.victoriametrics.com/v1beta1" }}
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: plunger
+spec:
+  podMetricsEndpoints:
+    - port: metrics
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: plunger
+      app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

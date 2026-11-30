@@ -6,9 +6,9 @@ Where this fork is going. A living summary: rewrite freely as themes move, never
 
 Stop shipping one binary, image, chart and deployment per small reconciler. The two "plunger" controllers (flux-plunger draining uninstall fences off HelmReleases, kubeovn-plunger watching ovn-central) merge into a single `cmd/plunger` controller manager that runs each reconciler only when the API it consumes is served, so one deployment fits any cluster shape.
 
-Done: `internal/plunger` (API discovery + `--controllers` resolution with loud failure modes) and the unified `cmd/plunger` main; unit tests for the selection logic; old binaries kept until the charts switch.
+Done: `internal/plunger` (API discovery + `--controllers` resolution with loud failure modes) and the unified `cmd/plunger` main; unit tests for the selection logic; `packages/system/plunger` chart (deployment with the drain-timing contract, union RBAC, service account, service, capability-gated VMPodScrape, uninstall-fence cleanup hook, helm-unittest suites, image build).
 
-Next: build the `packages/system/plunger` chart (deployment, RBAC union, service account, scrape config, alerts), flip the platform bundles to it, then delete the two old charts, binaries and images.
+Next: flip the platform bundles to `cozystack.plunger` (merge the two PackageSources and their test fixtures, move the kubeovn scrape/alerts from monitoring-agents, refresh `hack/select-install.sh`), then delete the two old charts, binaries and images.
 
 ## 2. Contract honesty
 

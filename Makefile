@@ -23,6 +23,7 @@ build: build-deps
 	make -C packages/system/migration-controller image
 	make -C packages/system/flux-shard-operator image
 	make -C packages/system/flux-plunger image
+	make -C packages/system/plunger image
 	make -C packages/system/cilium image
 	make -C packages/system/linstor image
 	make -C packages/system/linstor-gui image
