@@ -1,0 +1,9 @@
+{{- /*
+  Emits the OVN cluster health rules (alerts/kubeovn.yaml) only where the
+  VictoriaMetrics operator is served: a cluster running this chart without it
+  must still render. The series exist only where the KubeOVN API is served —
+  on a flux-only cluster these rules simply have nothing to evaluate.
+*/ -}}
+{{- if .Capabilities.APIVersions.Has "operator.victoriametrics.com/v1beta1" }}
+{{ .Files.Get "alerts/kubeovn.yaml" }}
+{{- end }}

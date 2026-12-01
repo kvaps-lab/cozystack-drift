@@ -1,0 +1,34 @@
+suite: plunger OVN health alerts
+release:
+  name: plunger
+  namespace: cozy-plunger
+templates:
+  - templates/alerts.yaml
+tests:
+  - it: ships the OVN rules when the VictoriaMetrics operator is served
+    capabilities:
+      apiVersions:
+        - operator.victoriametrics.com/v1beta1
+    asserts:
+      - equal:
+          path: kind
+          value: VMRule
+      - equal:
+          path: metadata.name
+          value: alerts-kubeovn-plunger
+      - equal:
+          path: spec.groups[0].name
+          value: kubeovn-plunger
+      - contains:
+          path: spec.groups[0].rules[*].alert
+          any: true
+          content: OVNConsensusSplitView
+      - contains:
+          path: spec.groups[0].rules[*].labels.severity
+          any: true
+          content: warning
+
+  - it: renders nothing where the VictoriaMetrics operator is not served
+    asserts:
+      - hasDocuments:
+          count: 0

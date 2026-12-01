@@ -1,3 +1,8 @@
+# OVN cluster health rules from the kubeovn reconciler's metrics, moved here
+# from monitoring-agents (alerts/kubeovn-plunger.yaml) with the cutover to the
+# unified release. Shipped raw, like monitoring-agents' alerts/ files: the
+# annotations' {{ $labels }} references are Prometheus syntax, which Helm's
+# parser would read as Go template actions if this lived under templates/.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
@@ -14,7 +19,7 @@ spec:
       annotations:
         summary: "OVN {{ $labels.db }} member not connected"
         description: "Member {{ $labels.sid }} (ip={{ $labels.ip }}) reports no cluster connectivity."
-    
+
     - alert: OVNFollowerStale
       expr: ovn_member_last_msg_ms > 10000
       for: 1m
@@ -22,7 +27,7 @@ spec:
       annotations:
         summary: "OVN {{ $labels.db }} follower stale"
         description: "Follower {{ $labels.sid }} has last_msg_ms={{ $value }} (>10s) to leader."
-    
+
     - alert: OVNMemberLagging
       expr: ovn_member_index_gap > 1000
       for: 2m
@@ -30,7 +35,7 @@ spec:
       annotations:
         summary: "OVN {{ $labels.db }} member lagging"
         description: "Log index gap {{ $value }} behind leader (sid={{ $labels.sid }}) is high."
-    
+
     - alert: OVNMemberMissingSelfReporter
       expr: ovn_member_missing_reporter == 1
       for: 10m
@@ -38,7 +43,7 @@ spec:
       annotations:
         summary: "OVN {{ $labels.db }} member not reporting"
         description: "SID {{ $labels.sid }} appears in DB but produced no self-view for ≥10m."
-    
+
     - alert: OVNConsensusSplitView
       expr: ovn_cluster_all_agree == 0 and on (db, cid) ovn_cluster_quorum == 1
       for: 5m
@@ -46,7 +51,7 @@ spec:
       annotations:
         summary: "OVN {{ $labels.db }} inconsistent views"
         description: "Majority exists but not all members agree. Investigate minority nodes."
-    
+
     - alert: OVNSuspectStale
       expr: sum by (db,cid) (ovn_consensus_suspect_stale) > 0
       for: 2m
