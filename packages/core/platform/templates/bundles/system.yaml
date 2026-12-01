@@ -402,7 +402,7 @@
 {{- $ouroborosComponents := dict "ouroboros" (dict "values" $ouroborosValues) -}}
 {{include "cozystack.platform.package" (list "cozystack.ouroboros" "default" $ $ouroborosComponents) }}
 {{- end }}
-{{include "cozystack.platform.package.default" (list "cozystack.flux-plunger" $) }}
+{{include "cozystack.platform.package.default" (list "cozystack.plunger" $) }}
 {{include "cozystack.platform.package.default" (list "cozystack.flux-shard-operator" $) }}
 {{include "cozystack.platform.package.default" (list "cozystack.victoria-metrics-operator" $) }}
 {{- $tenantComponents := dict -}}

@@ -226,7 +226,6 @@ cozystack-scheduler (emitted with its own variant in both branches)
        way; it is emitted per-bundle in system.yaml and gated there. */ -}}
 {{- if and (not (include "cozystack.platform.slim" $root)) (ne $networkingVariant "cozyplane") -}}
 {{include "cozystack.platform.package.default" (list "cozystack.kubeovn-webhook" $root) }}
-{{include "cozystack.platform.package.default" (list "cozystack.kubeovn-plunger" $root) }}
 {{- end }}
 {{include "cozystack.platform.package.full.default" (list "cozystack.cozy-proxy" $root) }}
 {{- $metallb := include "cozystack.platform.package.full.default" (list "cozystack.metallb" $root) }}

@@ -34,7 +34,7 @@ tests:
         containsDocument:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
-          name: cozystack.flux-plunger
+          name: cozystack.plunger
           any: true
       - template: templates/bundles/system.yaml
         containsDocument:
@@ -95,13 +95,6 @@ tests:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
           name: cozystack.kubeovn-webhook
-          any: true
-        not: true
-      - template: templates/bundles/system.yaml
-        containsDocument:
-          apiVersion: cozystack.io/v1alpha1
-          kind: Package
-          name: cozystack.kubeovn-plunger
           any: true
         not: true
       - template: templates/bundles/system.yaml
@@ -354,7 +347,7 @@ tests:
         containsDocument:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
-          name: cozystack.flux-plunger
+          name: cozystack.plunger
           any: true
       - template: templates/bundles/system.yaml
         containsDocument:
@@ -415,13 +408,6 @@ tests:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
           name: cozystack.kubeovn-webhook
-          any: true
-        not: true
-      - template: templates/bundles/system.yaml
-        containsDocument:
-          apiVersion: cozystack.io/v1alpha1
-          kind: Package
-          name: cozystack.kubeovn-plunger
           any: true
         not: true
       - template: templates/bundles/system.yaml
@@ -674,7 +660,7 @@ tests:
         containsDocument:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
-          name: cozystack.flux-plunger
+          name: cozystack.plunger
           any: true
       - template: templates/bundles/system.yaml
         containsDocument:
@@ -922,13 +908,6 @@ tests:
           apiVersion: cozystack.io/v1alpha1
           kind: Package
           name: cozystack.kubeovn-webhook
-          any: true
-        not: true
-      - template: templates/bundles/system.yaml
-        containsDocument:
-          apiVersion: cozystack.io/v1alpha1
-          kind: Package
-          name: cozystack.kubeovn-plunger
           any: true
         not: true
       - template: templates/bundles/system.yaml

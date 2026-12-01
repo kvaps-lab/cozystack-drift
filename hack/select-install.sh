@@ -47,7 +47,7 @@
 #   A package that no selected suite owns or needs, and that the baseline does
 #   not keep, is not installed, including when select-e2e.sh answers with every
 #   suite. That is deliberate: nothing in the run looks at such packages
-#   (monitoring exporters like goldpinger and kubeovn-plunger, apps without a
+#   (monitoring exporters like goldpinger, apps without a
 #   suite, provider-specific operators), so installing them only adds a
 #   readiness wait. A change to one of them gets no install check from this gate.
 #
@@ -362,8 +362,9 @@ validate_graph || exit 1
 #
 # Platform services no suite owns are kept as well, so a selective install still
 # runs the platform the way a full one does: multus (secondary networks), the
-# cozystack and LINSTOR schedulers, flux-plunger (repairs HelmReleases stuck on
-# "has no deployed releases"), cozy-proxy (external Services of VMs) and
+# cozystack and LINSTOR schedulers, plunger (repairs HelmReleases stuck on
+# "has no deployed releases" and watches ovn-central where Kube-OVN is served),
+# cozy-proxy (external Services of VMs) and
 # ouroboros (hairpin NAT, asserted by the Kubernetes suites). Nothing waits for
 # them, so no graph edge reaches them; keeping them here leaves the product
 # PackageSources untouched.
@@ -388,7 +389,7 @@ cozystack.keycloak-operator
 cozystack.multus
 cozystack.cozystack-scheduler
 cozystack.linstor-scheduler
-cozystack.flux-plunger
+cozystack.plunger
 cozystack.cozy-proxy
 cozystack.ouroboros"
 

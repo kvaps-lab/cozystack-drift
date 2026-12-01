@@ -2,7 +2,7 @@
 apiVersion: cozystack.io/v1alpha1
 kind: PackageSource
 metadata:
-  name: cozystack.flux-plunger
+  name: cozystack.plunger
 spec:
   sourceRef:
     kind: OCIRepository
@@ -14,9 +14,11 @@ spec:
     dependsOn:
     - cozystack.cert-manager
     - cozystack.cozystack-engine
+    - cozystack.networking
+    - cozystack.victoria-metrics-operator
     components:
-    - name: flux-plunger
-      path: system/flux-plunger
+    - name: plunger
+      path: system/plunger
       install:
-        namespace: cozy-fluxcd
-        releaseName: flux-plunger
+        namespace: cozy-plunger
+        releaseName: plunger

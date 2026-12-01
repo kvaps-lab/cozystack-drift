@@ -76,11 +76,10 @@ tests:
         not: true
       - containsDocument:
           <<: *pkg2
-          name: cozystack.kubeovn-webhook
-        not: true
+          name: cozystack.plunger
       - containsDocument:
           <<: *pkg2
-          name: cozystack.kubeovn-plunger
+          name: cozystack.kubeovn-webhook
         not: true
 
   # cozyplane owns sdn.cozystack.io; a second APIService from cozystack-api

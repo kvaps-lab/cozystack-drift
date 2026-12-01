@@ -28,7 +28,6 @@ bundles:
     - cozystack.kafka-application
     - cozystack.kafka-operator
     - cozystack.keda
-    - cozystack.kubeovn-plunger
     - cozystack.kubeovn-webhook
     - cozystack.kubernetes-application
     - cozystack.kubernetes-nodes-application
