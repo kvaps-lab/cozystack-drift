@@ -6,9 +6,9 @@ Where this fork is going. A living summary: rewrite freely as themes move, never
 
 Stop shipping one binary, image, chart and deployment per small reconciler. The two "plunger" controllers (flux-plunger draining uninstall fences off HelmReleases, kubeovn-plunger watching ovn-central) merge into a single `cmd/plunger` controller manager that runs each reconciler only when the API it consumes is served, so one deployment fits any cluster shape.
 
-Done: `internal/plunger` (API discovery + `--controllers` resolution with loud failure modes) and the unified `cmd/plunger` main; unit tests for the selection logic; `packages/system/plunger` chart (deployment with the drain-timing contract, union RBAC, service account, service, capability-gated VMPodScrape, uninstall-fence cleanup hook, helm-unittest suites, image build).
+Done: `internal/plunger` (API discovery + `--controllers` resolution with loud failure modes) and the unified `cmd/plunger` main; unit tests for the selection logic; `packages/system/plunger` chart (deployment with the drain-timing contract, union RBAC, service account, service, capability-gated VMPodScrape, uninstall-fence cleanup hook, helm-unittest suites, image build). The platform cutover is complete: one merged `cozystack.plunger` PackageSource (union dependsOn, release `plunger` in `cozy-plunger`) emitted on every variant, the OVN alert rules moved into the chart (raw `alerts/kubeovn.yaml`, capability-gated), `hack/select-install.sh` re-baselined, and both old charts, binaries and images deleted — `hook_contract_test.go` and the renamed `plunger-fence-hook_test.bats` guard the new chart.
 
-Next: flip the platform bundles to `cozystack.plunger` (merge the two PackageSources and their test fixtures, move the kubeovn scrape/alerts from monitoring-agents, refresh `hack/select-install.sh`), then delete the two old charts, binaries and images.
+Next: nothing; theme closed. The plunger is the reference implementation for theme 3.
 
 ## 2. Contract honesty
 
@@ -22,6 +22,6 @@ Next: keep sweeping for documented-but-unimplemented options and dead scaffoldin
 
 If the plunger unification works, it becomes the pattern for how small Cozystack controllers compose — API-gated reconcilers in one manager instead of a new binary+chart+image+deployment per reconciler.
 
-Done: nothing yet; depends on theme 1 proving out in the charts.
+Done: theme 1 proved out end to end — one deployment fits every cluster shape (with or without Flux, with or without Kube-OVN), and the cutover removed the per-reconciler binary+chart+image+deployment stacks it replaces.
 
-Next: after the cutover, evaluate the next pair of tiny controllers (candidates: the smallest reconcilers under `internal/controller`) for the same treatment.
+Next: evaluate the next pair of tiny controllers (candidates: the smallest reconcilers under `internal/controller`) for the same treatment, using `internal/plunger` as the template.
