@@ -128,7 +128,7 @@ These support security but are more contained; a compromise is less likely to es
 - **oauth2-proxy front doors** (the `gatekeeper` Deployment) for the dashboard and LINSTOR GUI.
 - **external-secrets-operator, clustersecret-operator, OpenBao** for secret sync, replication, and vaulting.
 - **Curated tenant registries** (`tenantsecret`, `tenantmodule`, `tenantnamespace`) that expose only labelled resources and strip internal labels.
-- **reloader, flux-plunger, kube-ovn webhook, lineage-controller webhook.**
+- **reloader, plunger, kube-ovn webhook, lineage-controller webhook.**
 
 The primary trust-boundary invariant is that tenants cannot influence the chart reference, `valuesFrom`, or write HelmReleases directly. Any change to tenant RBAC or the Application REST layer that weakened this would collapse T2→T1 isolation and should be reviewed accordingly.
 

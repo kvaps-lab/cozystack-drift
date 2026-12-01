@@ -18,17 +18,23 @@ import (
 // either side alone would leave the hook removing fences while keeping
 // suspensions, or looking for a fence nobody sets. These tests guard the
 // spellings only; what the hook's predicates mean is held by
-// hack/flux-plunger-fence-hook_test.bats.
+// hack/plunger-fence-hook_test.bats.
 const (
-	hookTemplate       = "../../../packages/system/flux-plunger/templates/uninstall-fence-cleanup.yaml"
-	deploymentTemplate = "../../../packages/system/flux-plunger/templates/deployment.yaml"
+	hookTemplate       = "../../../packages/system/plunger/templates/uninstall-fence-cleanup.yaml"
+	deploymentTemplate = "../../../packages/system/plunger/templates/deployment.yaml"
 )
 
-// The binary must run the manager through RunManager, so the drain runs on stop,
-// and size the Lease with ApplyShutdownTimings, so the next flux-plunger cannot
-// lead during it; dropping either from main.go leaves every other test green.
+// The binary must run the manager through RunManager on the flux path, so the
+// drain runs on stop, and size the Lease with ApplyShutdownTimings, so the
+// next plunger cannot lead during it; dropping either from main.go leaves
+// every other test green. The unified main also carries a direct mgr.Start:
+// that is the start for a selection without the flux reconciler, which holds
+// no fences — and on such a cluster the helmreleases API may not even be
+// served, so the drain's list would only fail. The direct start must come
+// after the flux path has returned, or a flux run could reach it and skip the
+// drain.
 func TestMain_RunsTheDrainUnderTheLease(t *testing.T) {
-	raw, err := os.ReadFile("../../../cmd/flux-plunger/main.go")
+	raw, err := os.ReadFile("../../../cmd/plunger/main.go")
 	if err != nil {
 		t.Fatalf("read main.go: %v", err)
 	}
@@ -37,13 +43,24 @@ func TestMain_RunsTheDrainUnderTheLease(t *testing.T) {
 			t.Errorf("main.go does not call %q", want)
 		}
 	}
-	if strings.Contains(string(raw), "mgr.Start(") {
-		t.Error("main.go starts the manager directly, skipping the drain")
+	fluxAt := strings.Index(string(raw), "fluxplunger.RunManager(")
+	directAt := strings.Index(string(raw), "mgr.Start(")
+	if fluxAt < 0 {
+		t.Fatal("main.go has no flux drain path")
+	}
+	if directAt < 0 {
+		t.Fatal("main.go has no direct start for the no-fences path")
+	}
+	if directAt < fluxAt {
+		t.Error("the direct mgr.Start comes before the flux drain path")
+	}
+	if !strings.Contains(string(raw)[fluxAt:directAt], "\n\t\treturn\n") {
+		t.Error("the flux path does not return before the direct mgr.Start, so a flux run could reach the start that skips the drain")
 	}
 }
 
 // The chart must turn leader election on: without it nothing keeps the next
-// flux-plunger from writing while the old one drains.
+// plunger from writing while the old one drains.
 func TestDeploymentTemplate_EnablesLeaderElection(t *testing.T) {
 	raw, err := os.ReadFile(deploymentTemplate)
 	if err != nil {
@@ -76,18 +93,18 @@ func TestDeploymentTemplate_SubtractsTheStopAndTheMarginTheBinaryUses(t *testing
 // cluster: the run has no kubeconfig, so a binary that skipped the check fails
 // on that instead, with another message.
 func TestMain_RefusesADrainTimeoutThatLeavesNoTime(t *testing.T) {
-	bin := t.TempDir() + "/flux-plunger"
-	if out, err := exec.Command("go", "build", "-o", bin, "../../../cmd/flux-plunger").CombinedOutput(); err != nil {
-		t.Fatalf("build flux-plunger: %v\n%s", err, out)
+	bin := t.TempDir() + "/plunger"
+	if out, err := exec.Command("go", "build", "-o", bin, "../../../cmd/plunger").CombinedOutput(); err != nil {
+		t.Fatalf("build plunger: %v\n%s", err, out)
 	}
 	cmd := exec.Command(bin, "--"+ShutdownDrainTimeoutFlag+"=0s")
 	cmd.Env = append(os.Environ(), "KUBECONFIG=/dev/null", "KUBERNETES_SERVICE_HOST=")
 	out, err := cmd.CombinedOutput()
 	if err == nil {
-		t.Fatalf("flux-plunger started with a drain deadline of 0s:\n%s", out)
+		t.Fatalf("plunger started with a drain deadline of 0s:\n%s", out)
 	}
 	if want := "--" + ShutdownDrainTimeoutFlag + " must be positive"; !strings.Contains(string(out), want) {
-		t.Fatalf("flux-plunger did not refuse the deadline itself, want %q in:\n%s", want, out)
+		t.Fatalf("plunger did not refuse the deadline itself, want %q in:\n%s", want, out)
 	}
 }
 
@@ -132,7 +149,7 @@ func TestDocs_StateTheTimingsTheBinaryAndTheChartUse(t *testing.T) {
 		strconv.Itoa(int(managerStopTimeout/time.Second)) + " seconds",
 		strconv.Itoa(int((managerStopTimeout+killMargin)/time.Second)) + " seconds",
 	}
-	for _, doc := range []string{"../../../packages/system/flux-plunger/README.md", "../../../packages/system/flux-plunger/values.yaml"} {
+	for _, doc := range []string{"../../../packages/system/plunger/README.md", "../../../packages/system/plunger/values.yaml"} {
 		text, err := os.ReadFile(doc)
 		if err != nil {
 			t.Fatalf("read %s: %v", doc, err)
@@ -146,7 +163,7 @@ func TestDocs_StateTheTimingsTheBinaryAndTheChartUse(t *testing.T) {
 }
 
 // The chart passes the drain deadline as a flag; a name the binary does not
-// define makes flux-plunger exit on start.
+// define makes plunger exit on start.
 func TestDeploymentTemplate_PassesTheDrainFlagTheBinaryDefines(t *testing.T) {
 	raw, err := os.ReadFile(deploymentTemplate)
 	if err != nil {

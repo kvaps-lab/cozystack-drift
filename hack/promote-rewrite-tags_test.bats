@@ -226,10 +226,10 @@ load test_helper
   # wider enumeration and nothing that would notice a NEW blind spot.
   #
   # Without this, a first-party ref added at an unenumerated path on a tag
-  # carrying no version string (flux-plunger and keycloak-operator are
-  # latest@-pinned today, so the profile exists) is never mirrored, and the
-  # published nightly points at the private build registry — which the
-  # contract calls the worst of the three failure modes.
+  # carrying no version string (keycloak-operator is latest@-pinned today, so
+  # the profile exists; plunger joins it on its first image build) is never
+  # mirrored, and the published nightly points at the private build registry —
+  # which the contract calls the worst of the three failure modes.
   #
   # The oracle applies the SAME shape knowledge (collect_refs_from_file) to an
   # INDEPENDENTLY discovered file list. That is the right axis: what drifted

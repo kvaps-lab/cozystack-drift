@@ -31,7 +31,7 @@ tests:
       - notExists:
           path: metadata.annotations["helm.sh/hook-output-log-policy"]
       # Under helm-controller's default 300s uninstall timeout, which bounds the
-      # hook; hack/flux-plunger-fence-hook_test.bats holds the relation.
+      # hook; hack/plunger-fence-hook_test.bats holds the relation.
       - equal:
           path: spec.activeDeadlineSeconds
           value: 240

@@ -19,11 +19,10 @@ _repos
 /cozystack-api
 /cozystack-controller
 /cozystack-operator
-/flux-plunger
 /flux-shard-operator
-/kubeovn-plunger
 /lineage-controller-webhook
 /observability-proxy
+/plunger
 /securitygroup-controller
 
 # User-specific stuff
